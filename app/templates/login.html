@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+<div class="col-md-5">
+
+<div class="card shadow">
+
+<div class="card-header bg-dark text-white text-center">
+<h4>Connexion CRM Login</h4>
+</div>
+
+<div class="card-body">
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label class="form-label">Email</label>
+
+<input
+type="email"
+name="email"
+class="form-control"
+required
+>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Password</label>
+
+<input
+type="password"
+name="password"
+class="form-control"
+required
+>
+
+</div>
+
+<div class="d-grid">
+
+<button class="btn btn-primary">
+Login
+</button>
+
+</div>
+
+</form>
+
+<hr>
+
+<p class="text-center">
+
+First time setup?
+
+<a href="{{ url_for('main.register') }}">
+Register Admin
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

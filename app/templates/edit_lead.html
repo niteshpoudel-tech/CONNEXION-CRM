@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Edit Lead</h2>
+
+<form method="POST">
+    <div class="mb-3">
+        <label>Full Name</label>
+        <input type="text" name="full_name" class="form-control" value="{{ lead.full_name }}" required>
+    </div>
+    <div class="mb-3">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" value="{{ lead.email }}" required>
+    </div>
+    <div class="mb-3">
+        <label>Phone</label>
+        <input type="text" name="phone" class="form-control" value="{{ lead.phone }}" required>
+    </div>
+    <div class="mb-3">
+        <label>Interested Country</label>
+        <input type="text" name="interested_country" class="form-control" value="{{ lead.interested_country }}">
+    </div>
+    <div class="mb-3">
+        <label>Qualification</label>
+        <input type="text" name="qualification" class="form-control" value="{{ lead.qualification }}">
+    </div>
+        <div class="mb-3">
+        <label>CGPA</label>
+        <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="4" value="{{ lead.cgpa }}" required>
+    </div>
+    <div class="mb-3">
+        <label>English Score</label>
+        <input type="number" step="0.5"  name="english_score" class="form-control" value="{{ lead.english_score }}">
+    </div>
+     <div class="mb-3">
+        <label>Course Interest</label>
+        <input type="text" name="course_interest" class="form-control" value="{{ lead.course_interest }}">
+    </div>
+    <div class="mb-3">
+        <label>Budget</label>
+        <input type="text" name="budget" class="form-control" value="{{ lead.budget }}">
+    </div>
+    <div class="mb-3">
+        <label>Lead Source</label>
+        <input type="text" name="lead_source" class="form-control" value="{{ lead.lead_source }}">
+    </div>
+    <div class="mb-3">
+        <label>Status</label>
+        <select name="status" class="form-control">
+            <option value="New" {% if lead.status == "New" %}selected{% endif %}>New</option>
+            <option value="Contacted" {% if lead.status == "Contacted" %}selected{% endif %}>Contacted</option>
+            <option value="In-Progress" {% if lead.status == "In-Progress" %}selected{% endif %}>In-Progress</option>
+            <option value="Converted" {% if lead.status == "Converted" %}selected{% endif %}>Converted</option>
+            <option value="Lost" {% if lead.status == "Lost" %}selected{% endif %}>Lost</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Update Lead</button>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Lead Profile</h2>
+
+        {% if current_user.role != 'counsellor' %}
+            <a href="{{ url_for('main.edit_lead', lead_id=lead.id) }}"
+            class="btn btn-warning">
+            Edit Lead
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Top Row: Basic Info + Academic Info -->
+    <div class="row mb-4 d-flex align-items-stretch">
+        <!-- Basic Information -->
+        <div class="col-md-6 mb-3 d-flex">
+            <div class="p-3 border rounded shadow-sm w-100" style="background-color: #f9f9f9; min-height: 220px;">
+                <h4>Basic Information</h4>
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <th style="width: 40%;">Name</th>
+                            <td>{{ lead.full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ lead.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone</th>
+                            <td>{{ lead.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>Assigned Counsellor</th>
+                            <td>
+                                {% if counsellor %}
+                                    {{ counsellor.name }}
+                                {% else %}
+                                    Not Assigned
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                {% if lead.status == 'Converted' %}
+                                    <span style="color: green; font-weight: bold;">{{ lead.status }}</span>
+                                {% elif lead.status == 'Rejected' %}
+                                    <span style="color: red; font-weight: bold;">{{ lead.status }}</span>
+                                {% else %}
+                                    <span style="color: orange; font-weight: bold;">{{ lead.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Academic Information -->
+        <div class="col-md-6 mb-3 d-flex">
+            <div class="p-3 border rounded shadow-sm w-100" style="background-color: #f9f9f9; min-height: 220px;">
+                <h4>Academic Information</h4>
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <th style="width: 40%;">Qualification</th>
+                            <td>{{ lead.qualification }}</td>
+                        </tr>
+                        <tr>
+                            <th>CGPA</th>
+                            <td>{{ lead.cgpa }}</td>
+                        </tr>
+                        <tr>
+                            <th>English Score</th>
+                            <td>{{ lead.english_score }}</td>
+                        </tr>
+                        <tr>
+                            <th>Course Interest</th>
+                            <td>{{ lead.course_interest }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row: Study Plan + AI Insights -->
+    <div class="row mb-4 d-flex align-items-stretch">
+        <!-- Study Plan -->
+        <div class="col-md-6 mb-3 d-flex">
+            <div class="p-3 border rounded shadow-sm w-100" style="background-color: #f9f9f9; min-height: 180px;">
+                <h4>Study Plan</h4>
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <th style="width: 40%;">Interested Country</th>
+                            <td>{{ lead.interested_country }}</td>
+                        </tr>
+                        <tr>
+                            <th>Budget</th>
+                            <td>{{ lead.budget }}</td>
+                        </tr>
+                        <tr>
+                            <th>Lead Source</th>
+                            <td>{{ lead.lead_source }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="col-md-6 mb-3 d-flex">
+            <div class="p-3 border rounded shadow-sm w-100" style="background-color: #f9f9f9; min-height: 180px;">
+                <h4>AI Insights</h4>
+                {% if latest_score %}
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <th style="width: 40%;">AI Score</th>
+                            <td>{{ (latest_score.probability * 100) | round(2) }}%</td>
+                        </tr>
+                        <tr>
+                            <th>Priority</th>
+                            <td>{{ latest_score.category }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% else %}
+                <p>No AI score available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!--AI Evaluation-->
+    <div class="row mb-4">
+    <div class="col-12">
+    <div class="p-3 border rounded shadow-sm" style="background-color: #f9f9f9;">
+
+    <h4>AI Evaluation</h4>
+
+    <ul>
+
+    {% for reason in recommendations %}
+
+    <li>✓ {{ reason }}</li>
+
+    {% endfor %}
+
+    </ul>
+
+    </div>
+    </div>
+    </div>
+
+    <!-- Counsellor Notes -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="p-3 border rounded shadow-sm" style="background-color: #f9f9f9;">
+                <h4>Counsellor Notes</h4>
+
+                <form method="POST" action="{{ url_for('main.add_note', lead_id=lead.id) }}">
+                    <div class="mb-3">
+                        <textarea name="note"
+                                  rows="3"
+                                  class="form-control"
+                                  placeholder="Write a note about this lead..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Note</button>
+                </form>
+
+                <hr>
+
+                {% for note in notes %}
+                <div class="border rounded p-2 mb-2">
+                    <p class="mb-1">{{ note.note }}</p>
+                    <small class="text-muted">
+                       Added by {{ note.user.name }}
+                        on {{ note.created_at.strftime("%Y-%m-%d %H:%M") }}
+                    </small>
+                </div>
+                {% else %}
+                <p class="text-muted">No notes yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+    <!--Timeline -->
+    <div class="row mb-4">
+    <div class="col-12">
+    <div class="p-3 border rounded shadow-sm" style="background-color: #f9f9f9;">
+
+    <h4>Lead Timeline</h4>
+
+    <ul class="list-group">
+
+    {% for item in timeline %}
+
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+
+    <span>{{ item.event }}</span>
+
+    <small class="text-muted">
+    {{ item.time.strftime("%Y-%m-%d %H:%M") }}
+    </small>
+
+    </li>
+
+    {% endfor %}
+
+    </ul>
+
+    </div>
+    </div>
+    </div>
+
+</div>
+
+{% endblock %}

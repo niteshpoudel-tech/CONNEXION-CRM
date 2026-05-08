@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">Counsellors</h2>
+
+<div class="card">
+
+<div class="card-header bg-dark text-white">
+Counsellor List
+</div>
+
+<div class="card-body p-0">
+
+<table class="table table-striped table-hover mb-0">
+
+<thead class="table-light">
+
+<tr>
+
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for c in counsellors %}
+
+<tr>
+
+<td>{{ c.id }}</td>
+<td>{{ c.name }}</td>
+<td>{{ c.email }}</td>
+
+<td>
+
+<a href="{{ url_for('main.edit_counsellor', counsellor_id=c.id) }}" class="btn btn-sm btn-warning">
+Edit
+</a>
+
+<form action="{{ url_for('main.delete_counsellor', counsellor_id=c.id) }}" method="POST" style="display:inline;">
+
+<button 
+class="btn btn-sm btn-danger"
+onclick="return confirm('Are you sure you want to delete this counsellor?');">
+
+Delete
+
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<br>
+
+<a href="{{ url_for('main.create_counsellor') }}" class="btn btn-primary">
+Add Counsellor
+</a>
+
+{% endblock %}
